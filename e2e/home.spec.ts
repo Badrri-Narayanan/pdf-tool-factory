@@ -1,11 +1,12 @@
 import { test, expect } from './fixtures';
 
-test('home lists the three tools and the privacy notice', async ({ page }) => {
+test('home lists every tool and the privacy notice', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Your private PDF toolkit' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Images → PDF/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Merge PDFs/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Compress PDF/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Organize PDF/ })).toBeVisible();
   await expect(page.getByText('Files are processed on your device. Nothing is uploaded.')).toBeVisible();
 });
 

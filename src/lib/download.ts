@@ -16,12 +16,20 @@ export function downloadFile(file: File): void {
 }
 
 export function canShareFile(file: File): boolean {
-  return typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+  return canShareFiles([file]);
 }
 
-export async function shareFile(file: File): Promise<void> {
+export function canShareFiles(files: File[]): boolean {
+  return typeof navigator.canShare === 'function' && navigator.canShare({ files });
+}
+
+export function shareFile(file: File): Promise<void> {
+  return shareFiles([file], file.name);
+}
+
+export async function shareFiles(files: File[], title?: string): Promise<void> {
   try {
-    await navigator.share({ files: [file], title: file.name });
+    await navigator.share({ files, title });
   } catch (err) {
     if ((err as Error).name !== 'AbortError') throw err;
   }

@@ -37,6 +37,25 @@ describe('workers', () => {
     expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'ENCRYPTED_PDF', fileIndex: 1 });
   });
 
+  it('organize worker returns one PDF per output', async () => {
+    const worker = new Worker(new URL('./organize-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const outputs = [[{ index: 2, rotation: 90 }], [{ index: 0, rotation: 0 }, { index: 1, rotation: 0 }]];
+    const messages = await runWorker<Uint8Array[]>(worker, { file: pdfFile(await makePdf(3), 'a.pdf'), outputs });
+    const last = messages.at(-1)!;
+    expect(last.type).toBe('done');
+    if (last.type === 'done') {
+      const docs = await Promise.all(last.result.map((bytes) => PDFDocument.load(bytes)));
+      expect(docs.map((d) => d.getPageCount())).toEqual([1, 2]);
+      expect(docs[0].getPage(0).getRotation().angle).toBe(90);
+    }
+  });
+
+  it('organize worker reports an encrypted PDF as file 0', async () => {
+    const worker = new Worker(new URL('./organize-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const messages = await runWorker(worker, { file: pdfFile(await makeEncryptedPdf(), 'locked.pdf'), outputs: [[{ index: 0, rotation: 0 }]] });
+    expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'ENCRYPTED_PDF', fileIndex: 0 });
+  });
+
   it('images worker returns a PDF', async () => {
     const worker = new Worker(new URL('./images-to-pdf.worker.ts', import.meta.url), { type: 'module' });
     const image = new File([(await makeImage('png', 20, 10)) as Uint8Array<ArrayBuffer>], 'a.png');

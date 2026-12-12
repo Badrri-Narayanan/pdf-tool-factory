@@ -20,6 +20,10 @@ const router = createHashRouter([
         path: 'compress-pdf',
         lazy: async () => ({ Component: (await import('../tools/compress-pdf/CompressPdfPage')).default }),
       },
+      {
+        path: 'organize-pdf',
+        lazy: async () => ({ Component: (await import('../tools/organize-pdf/OrganizePdfPage')).default }),
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

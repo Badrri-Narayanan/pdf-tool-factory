@@ -5,6 +5,7 @@ A private, client-side PDF and image toolkit that runs entirely in the browser a
 - **Images to PDF** - combine JPEG, PNG, WebP, GIF, BMP and HEIC/HEIF photos into one PDF (page size, orientation, margins, quality).
 - **Merge PDFs** - join several PDFs in the order you choose.
 - **Compress PDF** - Light, Medium or Maximum (Ghostscript, downloaded on demand) compression.
+- **Organize PDF** - reorder, rotate and delete pages from a thumbnail grid, extract selected pages, or split into files of N pages.
 
 ## Privacy model
 
