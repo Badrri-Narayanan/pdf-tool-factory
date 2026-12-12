@@ -4,6 +4,12 @@ export function pdfFile(bytes: Uint8Array, name: string): File {
   return new File([bytes as Uint8Array<ArrayBuffer>], name, { type: 'application/pdf' });
 }
 
+const IMAGE_TYPES: Record<string, string> = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp' };
+
+export function imageFile(bytes: Uint8Array, name: string, format: keyof typeof IMAGE_TYPES): File {
+  return new File([bytes as Uint8Array<ArrayBuffer>], name, { type: IMAGE_TYPES[format] });
+}
+
 export function downloadFile(file: File): void {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');

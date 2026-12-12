@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Combine, Images, LayoutGrid, Lock, Minimize2, type LucideIcon } from 'lucide-react';
+import { Combine, ImageDown, Images, LayoutGrid, Lock, MapPinOff, Minimize2, type LucideIcon } from 'lucide-react';
 
 interface ToolCard {
   to: string;
@@ -13,19 +13,21 @@ const TOOLS: ToolCard[] = [
   { to: '/merge-pdf', title: 'Merge PDFs', description: 'Combine several PDFs into one, in the order you choose.', icon: Combine },
   { to: '/compress-pdf', title: 'Compress PDF', description: 'Shrink a PDF with the quality trade-off you pick.', icon: Minimize2 },
   { to: '/organize-pdf', title: 'Organize PDF', description: 'Reorder, rotate, delete, extract or split pages.', icon: LayoutGrid },
+  { to: '/convert-images', title: 'Resize & convert images', description: 'Shrink photos, resize them, or turn HEIC into JPG.', icon: ImageDown },
+  { to: '/remove-location', title: 'Remove photo location', description: 'Strip GPS and hidden details before sharing.', icon: MapPinOff },
 ];
 
 export function HomePage() {
   return (
     <div className="space-y-8">
       <div className="space-y-3">
-        <h1 className="text-2xl font-bold sm:text-3xl">Your private PDF toolkit</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Your private PDF and image toolkit</h1>
         <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
           <Lock aria-hidden className="size-4 shrink-0 text-emerald-600" />
           Files are processed on your device. Nothing is uploaded.
         </p>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map(({ to, title, description, icon: Icon }) => (
           <li key={to}>
             <Link

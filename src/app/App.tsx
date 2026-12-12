@@ -24,6 +24,14 @@ const router = createHashRouter([
         path: 'organize-pdf',
         lazy: async () => ({ Component: (await import('../tools/organize-pdf/OrganizePdfPage')).default }),
       },
+      {
+        path: 'convert-images',
+        lazy: async () => ({ Component: (await import('../tools/convert-images/ConvertImagesPage')).default }),
+      },
+      {
+        path: 'remove-location',
+        lazy: async () => ({ Component: (await import('../tools/remove-location/RemoveLocationPage')).default }),
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

@@ -10,7 +10,7 @@ test('works offline after the first visit', async ({ page, context }) => {
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Your private PDF toolkit' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your private PDF and image toolkit' })).toBeVisible();
   await page.getByRole('link', { name: /Merge PDFs/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Merge PDFs' })).toBeVisible();
 });

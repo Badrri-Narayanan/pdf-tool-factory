@@ -6,6 +6,8 @@ A private, client-side PDF and image toolkit that runs entirely in the browser a
 - **Merge PDFs** - join several PDFs in the order you choose.
 - **Compress PDF** - Light, Medium or Maximum (Ghostscript, downloaded on demand) compression.
 - **Organize PDF** - reorder, rotate and delete pages from a thumbnail grid, extract selected pages, or split into files of N pages.
+- **Resize & convert images** - shrink, resize and rotate photos, or convert between JPG, PNG and WebP (HEIC becomes JPG).
+- **Remove photo location** - strip GPS, camera details and other hidden metadata. JPG, PNG and WebP are cleaned without re-encoding, so quality is unchanged and photos stay upright.
 
 ## Privacy model
 

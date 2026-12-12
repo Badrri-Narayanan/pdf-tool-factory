@@ -7,6 +7,7 @@ import { ResultPanel } from '../../components/ResultPanel';
 import { SortableFileGrid } from '../../components/SortableFileGrid';
 import { ToolLayout } from '../../components/ToolLayout';
 import { DEFAULT_IMAGES_TO_PDF_OPTIONS, type ImagesToPdfOptions } from '../../core/imagesToPdf';
+import { IMAGE_ACCEPT } from '../../lib/accept';
 import { pdfFile } from '../../lib/download';
 import { ERROR_MESSAGES } from '../../lib/errorMessages';
 import { inspectImage } from '../../lib/inspect';
@@ -19,7 +20,6 @@ import type { ImagesToPdfRequest } from '../../workers/images-to-pdf.worker';
 const createWorker = () =>
   new Worker(new URL('../../workers/images-to-pdf.worker.ts', import.meta.url), { type: 'module' });
 
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/heic,image/heif,.heic,.heif';
 
 export default function ImagesToPdfPage() {
   const files = useFileList(inspectImage);
@@ -67,7 +67,7 @@ export default function ImagesToPdfPage() {
       }
     >
       <DropZone
-        accept={ACCEPT}
+        accept={IMAGE_ACCEPT}
         multiple
         label="Choose images"
         hint="JPG, PNG, WebP, GIF, BMP or HEIC. You can also drop them anywhere on this page."

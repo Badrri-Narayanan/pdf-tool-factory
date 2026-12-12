@@ -4,6 +4,9 @@ import type { WorkerResponse } from './protocol';
 import { makeEncryptedPdf, makeImage, makePdf } from '../test/fixtures';
 import { DEFAULT_IMAGES_TO_PDF_OPTIONS } from '../core/imagesToPdf';
 import type { CompressResult } from '../core/compressPdf';
+import { DEFAULT_CONVERT_OPTIONS, type ConvertedImage } from '../core/convertImage';
+import type { CleanedImage } from '../core/removeLocation';
+import { exifSegment, insertJpegSegments, makeTiff } from '../test/metadata';
 
 function runWorker<Result>(worker: Worker, request: unknown): Promise<WorkerResponse<Result>[]> {
   return new Promise((resolve) => {
@@ -54,6 +57,29 @@ describe('workers', () => {
     const worker = new Worker(new URL('./organize-pdf.worker.ts', import.meta.url), { type: 'module' });
     const messages = await runWorker(worker, { file: pdfFile(await makeEncryptedPdf(), 'locked.pdf'), outputs: [[{ index: 0, rotation: 0 }]] });
     expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'ENCRYPTED_PDF', fileIndex: 0 });
+  });
+
+  it('convert worker returns one image per input', async () => {
+    const worker = new Worker(new URL('./convert-images.worker.ts', import.meta.url), { type: 'module' });
+    const images = [new File([(await makeImage('png', 40, 20)) as Uint8Array<ArrayBuffer>], 'a.png')].map((file) => ({ file, rotation: 90 }));
+    const messages = await runWorker<ConvertedImage[]>(worker, { images, options: { ...DEFAULT_CONVERT_OPTIONS, format: 'jpeg' } });
+    expect(messages.at(-1)).toMatchObject({ type: 'done', result: [{ format: 'jpeg', width: 20, height: 40 }] });
+  });
+
+  it('convert worker marks the file it could not read', async () => {
+    const worker = new Worker(new URL('./convert-images.worker.ts', import.meta.url), { type: 'module' });
+    const good = new File([(await makeImage('png', 4, 4)) as Uint8Array<ArrayBuffer>], 'a.png');
+    const bad = new File(['this is not an image file'], 'b.png');
+    const messages = await runWorker(worker, { images: [good, bad].map((file) => ({ file, rotation: 0 })), options: DEFAULT_CONVERT_OPTIONS });
+    expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'UNSUPPORTED_FORMAT', fileIndex: 1 });
+  });
+
+  it('remove-location worker strips GPS', async () => {
+    const worker = new Worker(new URL('./remove-location.worker.ts', import.meta.url), { type: 'module' });
+    const tagged = insertJpegSegments(await makeImage('jpeg', 8, 8), exifSegment(makeTiff({ gps: true })));
+    const files = [new File([tagged as Uint8Array<ArrayBuffer>], 'a.jpg'), new File([(await makeImage('png', 4, 4)) as Uint8Array<ArrayBuffer>], 'b.png')];
+    const messages = await runWorker<CleanedImage[]>(worker, { files });
+    expect(messages.at(-1)).toMatchObject({ type: 'done', result: [{ hadLocation: true }, { hadLocation: false }] });
   });
 
   it('images worker returns a PDF', async () => {
