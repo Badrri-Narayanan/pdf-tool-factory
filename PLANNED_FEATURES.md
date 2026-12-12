@@ -8,20 +8,18 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 
 ### Next
 
-- **Page tools for PDFs:** split a PDF, extract pages, delete pages, rotate single pages, and reorder pages from a thumbnail grid. This grid is the base for several later tools.
-  - Start from `pdf-lib` (`copyPages`, `removePage`, `setRotation`) and the existing pdf.js thumbnail code in `src/lib/inspect.ts`.
 - **Image tools:** compress, resize and convert images (JPEG, PNG, WebP, HEIC → JPG).
   - Reuses `src/core/image/*` (decode, render, encode).
   - HEIC → JPG matters most for iPhone users.
 - **Remove photo location data:** strip EXIF metadata, including GPS location, from photos before sharing them.
 - **"Make it under X MB":** compress again and again until a file fits a size limit, such as an upload form's 2 MB cap.
-- **Download many files as a ZIP:** for batch results, using a small client-side ZIP library.
+- **Download many files as a ZIP:** for batch results, using a small client-side ZIP library. Organize PDF's split results are the first user: they're currently offered one Download button per file.
 
 ### Later
 
 - **Camera scan to PDF:** take a photo of a document on the phone. The app finds the edges, straightens the page, and switches to black-and-white for a clean "scanned" look.
 - **Chain tools:** for example images → PDF → compress → download, in one go.
-- **PDF → images:** export pages as PNG or JPEG using pdf.js.
+- **PDF → images:** export pages as PNG or JPEG using pdf.js. `renderPageThumb` in `src/lib/inspect.ts` already renders any page.
 - **Sign a PDF:** draw or type a signature and place it on a page.
 - **Watermark, page numbers, headers and footers.**
 - **Password-protect or unlock a PDF:** qpdf compiled to WebAssembly.

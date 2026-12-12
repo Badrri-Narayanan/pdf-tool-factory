@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Combine, Images, Lock, Minimize2, type LucideIcon } from 'lucide-react';
+import { Combine, Images, LayoutGrid, Lock, Minimize2, type LucideIcon } from 'lucide-react';
 
 interface ToolCard {
   to: string;
@@ -12,6 +12,7 @@ const TOOLS: ToolCard[] = [
   { to: '/images-to-pdf', title: 'Images → PDF', description: 'Turn JPG, PNG, WebP, HEIC and more into one PDF.', icon: Images },
   { to: '/merge-pdf', title: 'Merge PDFs', description: 'Combine several PDFs into one, in the order you choose.', icon: Combine },
   { to: '/compress-pdf', title: 'Compress PDF', description: 'Shrink a PDF with the quality trade-off you pick.', icon: Minimize2 },
+  { to: '/organize-pdf', title: 'Organize PDF', description: 'Reorder, rotate, delete, extract or split pages.', icon: LayoutGrid },
 ];
 
 export function HomePage() {
@@ -24,7 +25,7 @@ export function HomePage() {
           Files are processed on your device. Nothing is uploaded.
         </p>
       </div>
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map(({ to, title, description, icon: Icon }) => (
           <li key={to}>
             <Link

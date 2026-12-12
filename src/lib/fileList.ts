@@ -12,7 +12,7 @@ export interface FileItem {
   pageCount?: number;
 }
 
-export function moveItem(items: FileItem[], activeId: string, overId: string): FileItem[] {
+export function moveItem<T extends { id: string }>(items: T[], activeId: string, overId: string): T[] {
   const from = items.findIndex((i) => i.id === activeId);
   const to = items.findIndex((i) => i.id === overId);
   if (from < 0 || to < 0 || from === to) return items;

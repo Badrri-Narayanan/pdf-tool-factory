@@ -6,6 +6,11 @@ import { loadPdfjs } from './pdfjs';
 
 const THUMB_EDGE = 240;
 
+export interface OpenedPdf {
+  doc: PDFDocumentProxy;
+  close(): Promise<void>;
+}
+
 export const inspectImage: Inspector = async (file) => {
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
   if (!sniffImageFormat(head)) throw new ToolError('UNSUPPORTED_FORMAT', 'Not a supported image.');
@@ -14,35 +19,43 @@ export const inspectImage: Inspector = async (file) => {
 };
 
 export const inspectPdf: Inspector = async (file) => {
+  const { doc, close } = await openPdf(file);
+  try {
+    return { pageCount: doc.numPages, thumbUrl: await renderPageThumb(doc, 1) };
+  } finally {
+    await close();
+  }
+};
+
+/** Opens a PDF with pdf.js, mapping failures to ToolErrors. Call close() when done. */
+export async function openPdf(file: File): Promise<OpenedPdf> {
   const head = new TextDecoder('latin1').decode(await file.slice(0, 1024).arrayBuffer());
   if (!head.includes('%PDF-')) throw new ToolError('UNSUPPORTED_FORMAT', 'Not a PDF.');
   const { getDocument } = await loadPdfjs();
   // useWasm: false keeps pdf.js from fetching its optional wasm decoders.
   const task = getDocument({ data: new Uint8Array(await file.arrayBuffer()), useWasm: false });
-  let doc: PDFDocumentProxy;
+  // in pdf.js 6 destroy() lives on the loading task, not the document
+  const close = () => task.destroy();
   try {
-    doc = await task.promise;
+    return { doc: await task.promise, close };
   } catch (err) {
-    await task.destroy();
+    await close();
     const encrypted = (err as { name?: string }).name === 'PasswordException';
     throw new ToolError(encrypted ? 'ENCRYPTED_PDF' : 'CORRUPT_FILE', encrypted ? 'Password-protected PDF.' : 'Not a valid PDF.');
   }
-  try {
-    return { pageCount: doc.numPages, thumbUrl: await renderFirstPage(doc) };
-  } finally {
-    await task.destroy(); // in pdf.js 6 destroy() lives on the loading task, not the document
-  }
-};
+}
 
-async function renderFirstPage(doc: PDFDocumentProxy): Promise<string | undefined> {
+/** Renders a 1-based page to a PNG object URL, or undefined if that page can't be drawn. */
+export async function renderPageThumb(doc: PDFDocumentProxy, pageNumber: number, edge = THUMB_EDGE): Promise<string | undefined> {
   try {
-    const page = await doc.getPage(1);
+    const page = await doc.getPage(pageNumber);
     const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: THUMB_EDGE / Math.max(base.width, base.height) });
+    const viewport = page.getViewport({ scale: edge / Math.max(base.width, base.height) });
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvas, viewport }).promise;
+    page.cleanup();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     return blob ? URL.createObjectURL(blob) : undefined;
   } catch {

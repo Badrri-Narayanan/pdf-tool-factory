@@ -30,6 +30,18 @@ export async function makePdfFile(pageCount: number, name: string, size: [number
   return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
 }
 
+/** Page i is (100 + i) points wide, so pages can be told apart after reordering: see pageNumbers(). */
+export async function makeNumberedPdfFile(pageCount: number, name: string): Promise<UploadFile> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i++) doc.addPage([100 + i, 400]);
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+}
+
+/** Original 1-based page numbers of a PDF built from makeNumberedPdfFile(). */
+export function pageNumbers(doc: PDFDocument): number[] {
+  return doc.getPages().map((p) => p.getWidth() - 99);
+}
+
 export async function makeTextPdfFile(name: string): Promise<UploadFile> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
