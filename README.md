@@ -4,10 +4,12 @@ A private, client-side PDF and image toolkit that runs entirely in the browser a
 
 - **Images to PDF** - combine JPEG, PNG, WebP, GIF, BMP and HEIC/HEIF photos into one PDF (page size, orientation, margins, quality).
 - **Merge PDFs** - join several PDFs in the order you choose.
-- **Compress PDF** - Light, Medium or Maximum (Ghostscript, downloaded on demand) compression.
+- **Compress PDF** - Light, Medium or Maximum (Ghostscript, downloaded on demand) compression, or "Fit a size limit" to shrink only as much as an upload form needs.
 - **Organize PDF** - reorder, rotate and delete pages from a thumbnail grid, extract selected pages, or split into files of N pages.
-- **Resize & convert images** - shrink, resize and rotate photos, or convert between JPG, PNG and WebP (HEIC becomes JPG).
+- **Resize & convert images** - shrink, resize and rotate photos, or convert between JPG, PNG and WebP (HEIC becomes JPG). An optional file size limit picks the best quality and size that fits.
 - **Remove photo location** - strip GPS, camera details and other hidden metadata. JPG, PNG and WebP are cleaned without re-encoding, so quality is unchanged and photos stay upright.
+
+Tools that produce several files also offer **Download all as ZIP**. The ZIP is built in the browser without compressing again, since PDFs and photos are already compressed.
 
 ## Privacy model
 

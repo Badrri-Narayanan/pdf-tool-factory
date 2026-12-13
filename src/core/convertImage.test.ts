@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import heicUrl from '../test/assets/tiny.heic?url';
 import { convertImage, DEFAULT_CONVERT_OPTIONS, resolveOutputFormat, withExtension, type ConvertOptions } from './convertImage';
 import { sniffImageFormat } from './image/sniff';
-import { makeImage, makeTransparentPng, readPixel, toBlob, withExifOrientation } from '../test/fixtures';
+import { makeImage, makeNoiseImage, makeTransparentPng, readPixel, toBlob, withExifOrientation } from '../test/fixtures';
 import { exifSegment, insertJpegSegments, makeTiff } from '../test/metadata';
 import { stripMetadata } from './image/metadata';
 
@@ -91,5 +91,51 @@ describe('withExtension', () => {
     expect(withExtension('scan.final.png', 'webp')).toBe('scan.final.webp');
     expect(withExtension('noext', 'png')).toBe('noext.png');
     expect(withExtension('.png', 'png')).toBe('image.png');
+  });
+});
+
+describe('convertImage with a size limit', () => {
+  it('keeps full size and top quality when that already fits', async () => {
+    const out = await convertImage(input(await makeImage('jpeg', 600, 400)), options({ format: 'jpeg', maxBytes: 1_000_000 }));
+    expect(out).toMatchObject({ fits: true, width: 600, height: 400 });
+  });
+
+  it('lowers quality before it shrinks the picture', async () => {
+    const noise = await makeNoiseImage('png', 800, 600);
+    const top = await convertImage(input(noise), options({ format: 'jpeg', quality: 'high', maxBytes: null }));
+    const limit = Math.round(top.bytes.length * 0.75);
+    const out = await convertImage(input(noise), options({ format: 'jpeg', maxBytes: limit }));
+    expect(out.fits).toBe(true);
+    expect(out.bytes.length).toBeLessThanOrEqual(limit);
+    expect([out.width, out.height]).toEqual([800, 600]);
+  });
+
+  it('shrinks the picture when quality alone is not enough', async () => {
+    const out = await convertImage(input(await makeNoiseImage('png', 1000, 500)), options({ format: 'webp', maxBytes: 40_000 }));
+    expect(out.fits).toBe(true);
+    expect(out.bytes.length).toBeLessThanOrEqual(40_000);
+    expect(out.width).toBeLessThan(1000);
+    expect(out.width / out.height).toBeCloseTo(2, 1);
+  });
+
+  it('only resizes PNGs, and starts from the chosen longest side', async () => {
+    const noise = await makeNoiseImage('png', 1200, 600);
+    const out = await convertImage(input(noise), options({ format: 'png', maxLongEdge: 1000, maxBytes: 400_000 }));
+    expect(out.fits).toBe(true);
+    expect(sniffImageFormat(out.bytes)).toBe('png');
+    expect(out.bytes.length).toBeLessThanOrEqual(400_000);
+    expect(out.width).toBeLessThan(1000);
+  });
+
+  it('returns its smallest attempt, no smaller than 320 px, when the limit is out of reach', async () => {
+    const out = await convertImage(input(await makeNoiseImage('png', 1600, 800)), options({ format: 'jpeg', maxBytes: 100 }));
+    expect(out.fits).toBe(false);
+    expect(Math.max(out.width, out.height)).toBeGreaterThanOrEqual(320);
+    expect(Math.max(out.width, out.height)).toBeLessThan(400);
+  });
+
+  it('never enlarges a small image to meet a limit', async () => {
+    const out = await convertImage(input(await makeNoiseImage('png', 100, 50)), options({ format: 'jpeg', maxBytes: 50 }));
+    expect(out).toMatchObject({ fits: false, width: 100, height: 50 });
   });
 });

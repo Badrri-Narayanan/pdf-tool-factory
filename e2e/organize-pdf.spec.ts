@@ -1,5 +1,7 @@
 import { test, expect } from './fixtures';
-import { downloadPdf, makeNumberedPdfFile, pageNumbers, reorderBefore } from './helpers';
+import { PDFDocument } from 'pdf-lib';
+import { downloadBytes, downloadPdf, makeNumberedPdfFile, pageNumbers, reorderBefore } from './helpers';
+import { readZip } from '../src/test/zip';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/#/organize-pdf');
@@ -81,4 +83,17 @@ test('a file that is not a PDF is reported', async ({ page }) => {
   await page.getByLabel('Choose a PDF').setInputFiles({ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') });
   await expect(page.getByRole('alert')).toHaveText("This file type isn't supported.");
   await expect(page.getByRole('button', { name: 'Save PDF' })).toHaveCount(0);
+});
+
+test('downloads all split parts as one ZIP', async ({ page }) => {
+  await openPdf(page, 3);
+  await page.getByLabel('Pages per file when splitting').fill('1');
+  await page.getByRole('button', { name: 'Split into 3 files' }).click();
+
+  const { filename, bytes } = await downloadBytes(page, 'Download all as ZIP');
+  expect(filename).toBe('doc-parts.zip');
+  const entries = readZip(bytes);
+  expect(entries.map((e) => e.name)).toEqual(['doc-part-1.pdf', 'doc-part-2.pdf', 'doc-part-3.pdf']);
+  const parts = await Promise.all(entries.map(async (e) => pageNumbers(await PDFDocument.load(e.bytes))));
+  expect(parts).toEqual([[1], [2], [3]]);
 });

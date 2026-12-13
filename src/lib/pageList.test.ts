@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { moveItem } from './fileList';
-import { derivedFilename, initialPages, removePages, rotatePages, selectAll, selectedIds, toSpecs, toggleSelected } from './pageList';
+import { derivedFilename, derivedZipName, initialPages, removePages, rotatePages, selectAll, selectedIds, toSpecs, toggleSelected } from './pageList';
 
 describe('page list', () => {
   it('starts with every page in order, unrotated and unselected', () => {
@@ -39,6 +39,7 @@ describe('page list', () => {
   it('derives output file names from the original', () => {
     expect(derivedFilename('Report.PDF', 'part-2')).toBe('Report-part-2.pdf');
     expect(derivedFilename('scan', 'edited')).toBe('scan-edited.pdf');
+    expect(derivedZipName('Report.PDF', 'parts')).toBe('Report-parts.zip');
     expect(derivedFilename('.pdf', 'edited')).toBe('document-edited.pdf');
   });
 });

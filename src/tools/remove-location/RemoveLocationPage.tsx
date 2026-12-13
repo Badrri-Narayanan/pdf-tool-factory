@@ -91,6 +91,7 @@ export default function RemoveLocationPage() {
       {results && done && (
         <ResultListPanel
           files={results}
+          zipName="photos-without-location.zip"
           notes={done.map(describeResult)}
           onReset={() => {
             job.reset();

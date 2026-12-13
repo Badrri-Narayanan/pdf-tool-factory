@@ -1,4 +1,5 @@
 /** Builders for image metadata in tests. Plain byte work, so both unit and e2e tests can use them. */
+import { crc32 } from '../lib/crc32';
 
 export interface TiffSpec {
   orientation?: number;
@@ -83,18 +84,6 @@ export function jpegMarkers(jpeg: Uint8Array): number[] {
     offset += 2 + view.getUint16(offset + 2);
   }
   return markers;
-}
-
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(bytes: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (const b of bytes) crc = CRC_TABLE[(crc ^ b) & 0xff] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
 }
 
 export function pngChunk(type: string, data: Uint8Array): Uint8Array {

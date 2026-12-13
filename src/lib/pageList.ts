@@ -44,3 +44,8 @@ export function derivedFilename(original: string, suffix: string): string {
   const base = original.replace(/\.pdf$/i, '') || 'document';
   return `${base}-${suffix}.pdf`;
 }
+
+/** "report.pdf" + "parts" → "report-parts.zip" */
+export function derivedZipName(original: string, suffix: string): string {
+  return derivedFilename(original, suffix).replace(/\.pdf$/, '.zip');
+}
