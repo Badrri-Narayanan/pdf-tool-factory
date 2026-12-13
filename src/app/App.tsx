@@ -40,6 +40,22 @@ const router = createHashRouter([
         path: 'remove-location',
         lazy: async () => ({ Component: (await import('../tools/remove-location/RemoveLocationPage')).default }),
       },
+      {
+        path: 'scan-to-pdf',
+        lazy: async () => ({ Component: (await import('../tools/scan-to-pdf/ScanToPdfPage')).default }),
+      },
+      {
+        path: 'stamp-pdf',
+        lazy: async () => ({ Component: (await import('../tools/stamp-pdf/StampPdfPage')).default }),
+      },
+      {
+        path: 'fill-pdf-form',
+        lazy: async () => ({ Component: (await import('../tools/fill-pdf-form/FillPdfFormPage')).default }),
+      },
+      {
+        path: 'protect-pdf',
+        lazy: async () => ({ Component: (await import('../tools/protect-pdf/ProtectPdfPage')).default }),
+      },
       { path: '*', element: <NotFound /> },
     ],
   },

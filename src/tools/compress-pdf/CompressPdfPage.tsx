@@ -16,6 +16,7 @@ import { confirmLargeJob } from '../../lib/sizeGuard';
 import { formatLimit, limitBytes, MB, type SizeLimitChoice } from '../../lib/sizeLimit';
 import { applyJobError } from '../../lib/fileList';
 import { useFileList } from '../../lib/useFileList';
+import { useIncomingFiles } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { CompressPdfRequest } from '../../workers/compress-pdf.worker';
 
@@ -35,6 +36,7 @@ const LIMIT_PRESETS = [{ bytes: 5 * MB }, { bytes: 2 * MB, description: 'A commo
 
 export default function CompressPdfPage() {
   const files = useFileList(inspectPdf);
+  useIncomingFiles((incoming) => files.replace(incoming.slice(0, 1)));
   const [level, setLevel] = useState<Mode>('light');
   const [limit, setLimit] = useState<SizeLimitChoice>({ preset: String(2 * MB), custom: '' });
   const targetBytes = level === 'target' ? limitBytes(limit) : null;

@@ -15,6 +15,7 @@ import { uniqueNames } from '../../lib/filenames';
 import { inspectImage } from '../../lib/inspect';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { useFileList } from '../../lib/useFileList';
+import { useIncomingFiles } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { RemoveLocationRequest } from '../../workers/remove-location.worker';
 
@@ -30,6 +31,7 @@ function describeResult(result: CleanedImage): string {
 
 export default function RemoveLocationPage() {
   const files = useFileList(inspectImage);
+  useIncomingFiles(files.add);
   const job = useWorkerJob<RemoveLocationRequest, CleanedImage[]>(createWorker);
   const items = applyJobError(files.items, job.state);
 

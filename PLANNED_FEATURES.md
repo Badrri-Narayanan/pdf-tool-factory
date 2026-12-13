@@ -8,19 +8,11 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 
 ### Next
 
-- **Watermark, page numbers, headers and footers.** pdf-lib can draw them; `imageBox` in `src/core/signPdf.ts` already maps a position on the displayed page into PDF space, including rotated and cropped pages.
-- **Fill in PDF forms:** pdf-lib supports AcroForm fields.
-
-### Later
-
-- **Camera scan to PDF:** take a photo of a document on the phone. The app finds the edges, straightens the page, and switches to black-and-white for a clean "scanned" look.
-- **Chain tools:** for example images → PDF → compress → download, in one go. Images to PDF could also take a size limit, using `compressPdfToSize`.
-- **Password-protect or unlock a PDF:** qpdf compiled to WebAssembly.
-- **Android share target:** "Share → PDF Tool Factory" from the gallery, through the web app manifest's `share_target`. Remove photo location is a natural first target.
+- **Android share target:** "Share → PDF Tool Factory" from the gallery, through the web app manifest's `share_target`. Remove photo location and Scan to PDF are natural first targets. The in-memory hand-off in `src/lib/handoff.ts` can receive the shared files.
+- **OCR:** make scanned PDFs searchable with tesseract.js. It's a large download, so load it only when used. Scan to PDF would be the obvious place to offer it.
 
 ### Someday
 
-- **OCR:** make scanned PDFs searchable with tesseract.js. It's a large download, so load it only when used.
 - **Redaction:** truly remove text and images, not just cover them with black boxes.
 - **Edit metadata:** title, author and subject.
 - **Compare two PDFs.**
@@ -50,6 +42,14 @@ These came up during code review and were deliberately left out of v1.
   - add today's date or initials next to the signature
   - a page thumbnail strip, to jump straight to a page in long documents
   - an option to sign with real digital signatures (certificates), which needs a different approach from stamping an image
+- **Page numbers & watermark extras:** a live preview of the first page; more positions for page numbers; a font that covers non-Latin scripts. The built-in PDF fonts only write Latin text, so other scripts are refused with a clear message today.
+- **Fill in PDF forms extras:** fonts for non-Latin answers (same limit as above); show the page beside the fields; XFA-only forms (some government forms) have no fillable fields that pdf-lib can see.
+- **Password protection extras:** separate permissions (block printing, copying or editing) with an owner password. Only an open password is set today, because restrictions mean little when the owner and open passwords are the same.
+- **Scan to PDF extras:**
+  - reorder pages
+  - a live camera view with automatic capture when the page is steady
+  - better edge detection on light tables, since it currently relies on the paper being lighter than what it lies on
+  - rotate a page by 90°
 - **PDF → images in a worker:** pages are drawn on the main thread, because pdf.js needs a canvas. At print resolution, long PDFs can make the page stutter. pdf.js with `OffscreenCanvas` in a worker would avoid that.
 - **Remove location from HEIC without converting:** HEIC photos are currently saved as JPG, because their metadata can't be edited in place yet.
 
@@ -88,3 +88,6 @@ These came up during code review and were deliberately left out of v1.
 - Draw a signature with a finger on iPhone and Android, and check the page doesn't scroll while drawing.
 - Check typed signatures on Windows, macOS, iPhone and Android: each uses its own handwriting font, so they look different.
 - Open a signed PDF in Adobe Acrobat, macOS Preview and Chrome, including a rotated page.
+- Scan real documents with iPhone and Android cameras, in poor light and on a light-coloured table, and check the detected corners.
+- Open a password-protected PDF in Acrobat, macOS Preview, Chrome and a phone's PDF viewer.
+- Fill a real government or bank form, and check the answers show in Acrobat and Preview.

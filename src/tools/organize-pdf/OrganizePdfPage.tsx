@@ -26,6 +26,7 @@ import {
 } from '../../lib/pageList';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { usePdfPages } from '../../lib/usePdfPages';
+import { useIncomingFile } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { OrganizePdfRequest } from '../../workers/organize-pdf.worker';
 import { PageCard } from './PageCard';
@@ -46,6 +47,7 @@ const toolbarButton =
 
 export default function OrganizePdfPage() {
   const [file, setFile] = useState<File | null>(null);
+  useIncomingFile(setFile);
   const pdf = usePdfPages(file);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [pagesFor, setPagesFor] = useState<File | null>(null);

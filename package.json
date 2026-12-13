@@ -14,9 +14,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "verify": "npm run lint && npm test && npm run build && npm run check:privacy && npm run test:e2e",
-    "predev": "node scripts/copy-ghostscript.mjs",
-    "prebuild": "node scripts/copy-ghostscript.mjs",
-    "pretest": "node scripts/copy-ghostscript.mjs",
+    "predev": "node scripts/copy-engines.mjs",
+    "prebuild": "node scripts/copy-engines.mjs",
+    "pretest": "node scripts/copy-engines.mjs",
     "check:privacy": "node scripts/check-privacy.mjs"
   },
   "dependencies": {
@@ -24,6 +24,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@jspawn/ghostscript-wasm": "^0.0.2",
+    "@jspawn/qpdf-wasm": "0.0.2",
     "@radix-ui/react-radio-group": "^1.4.8",
     "libheif-js": "^1.23.5",
     "lucide-react": "^1.55.0",

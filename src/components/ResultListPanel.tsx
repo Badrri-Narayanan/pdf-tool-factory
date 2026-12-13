@@ -3,6 +3,7 @@ import { Download, FileArchive, Share2 } from 'lucide-react';
 import { canShareFiles, downloadFile, shareFiles } from '../lib/download';
 import { formatBytes } from '../lib/format';
 import { zipFiles } from '../lib/zip';
+import { ContinueWith } from './ContinueWith';
 
 interface Props {
   files: File[];
@@ -86,6 +87,7 @@ export function ResultListPanel({ files, zipName, notes, children, onReset }: Pr
           The ZIP could not be made. Download the files one by one instead.
         </p>
       )}
+      <ContinueWith files={files} />
     </section>
   );
 }

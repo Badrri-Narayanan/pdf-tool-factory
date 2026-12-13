@@ -4,6 +4,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { OptionGroup } from '../../components/OptionGroup';
 import { ProgressBar } from '../../components/ProgressBar';
 import { ResultPanel } from '../../components/ResultPanel';
+import { SizeLimitField } from '../../components/SizeLimitField';
 import { SortableFileGrid } from '../../components/SortableFileGrid';
 import { ToolLayout } from '../../components/ToolLayout';
 import { DEFAULT_IMAGES_TO_PDF_OPTIONS, type ImagesToPdfOptions } from '../../core/imagesToPdf';
@@ -14,24 +15,30 @@ import { inspectImage } from '../../lib/inspect';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { applyJobError } from '../../lib/fileList';
 import { useFileList } from '../../lib/useFileList';
+import { useIncomingFiles } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
-import type { ImagesToPdfRequest } from '../../workers/images-to-pdf.worker';
+import { formatLimit, limitBytes, MB, type SizeLimitChoice } from '../../lib/sizeLimit';
+import type { ImagesToPdfRequest, ImagesToPdfResult } from '../../workers/images-to-pdf.worker';
 
 const createWorker = () =>
   new Worker(new URL('../../workers/images-to-pdf.worker.ts', import.meta.url), { type: 'module' });
 
+const LIMIT_PRESETS = [{ bytes: null }, { bytes: 2 * MB, description: 'Fits most upload forms' }, { bytes: 1 * MB }];
 
 export default function ImagesToPdfPage() {
   const files = useFileList(inspectImage);
+  useIncomingFiles(files.add);
   const [options, setOptions] = useState<ImagesToPdfOptions>(DEFAULT_IMAGES_TO_PDF_OPTIONS);
-  const job = useWorkerJob<ImagesToPdfRequest, Uint8Array>(createWorker);
+  const [limit, setLimit] = useState<SizeLimitChoice>({ preset: 'none', custom: '' });
+  const maxBytes = limitBytes(limit);
+  const job = useWorkerJob<ImagesToPdfRequest, ImagesToPdfResult>(createWorker);
   const items = applyJobError(files.items, job.state);
 
   const hasErrors = items.some((i) => i.status === 'error');
   const ready = items.length > 0 && items.every((i) => i.status === 'ready');
   const running = job.state.status === 'running';
   const result = useMemo(
-    () => (job.state.status === 'done' ? pdfFile(job.state.result, 'images.pdf') : null),
+    () => (job.state.status === 'done' ? pdfFile(job.state.result.bytes, 'images.pdf') : null),
     [job.state],
   );
 
@@ -45,8 +52,8 @@ export default function ImagesToPdfPage() {
   };
 
   const start = () => {
-    if (!confirmLargeJob(items.map((i) => i.file))) return;
-    job.run({ images: items.map((i) => ({ file: i.file, rotation: i.rotation })), options });
+    if (maxBytes === undefined || !confirmLargeJob(items.map((i) => i.file))) return;
+    job.run({ images: items.map((i) => ({ file: i.file, rotation: i.rotation })), options, maxBytes });
   };
 
   return (
@@ -57,7 +64,7 @@ export default function ImagesToPdfPage() {
         !result && (
           <button
             type="button"
-            disabled={!ready || running}
+            disabled={!ready || running || maxBytes === undefined}
             onClick={start}
             className="min-h-12 w-full rounded-xl bg-blue-600 px-6 text-lg font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
@@ -121,6 +128,16 @@ export default function ImagesToPdfPage() {
             { value: 'reduced', label: 'Reduced', description: 'Smaller file, fine for sharing' },
           ]}
         />
+        <SizeLimitField
+          label="File size limit"
+          presets={LIMIT_PRESETS}
+          value={limit}
+          onChange={(v) => {
+            job.reset();
+            setLimit(v);
+          }}
+        />
+        {maxBytes && <p className="text-sm text-slate-600 dark:text-slate-400">The PDF is made, then shrunk only as much as needed to fit under {formatLimit(maxBytes)}.</p>}
       </div>
 
       {job.state.status === 'running' && <ProgressBar value={job.state.progress} label="Creating PDF" />}
@@ -137,7 +154,15 @@ export default function ImagesToPdfPage() {
             job.reset();
             files.clear();
           }}
-        />
+        >
+          {maxBytes && job.state.status === 'done' && (
+            <p className={`text-sm ${job.state.result.fits ? '' : 'text-amber-800 dark:text-amber-300'}`}>
+              {job.state.result.fits
+                ? `Under ${formatLimit(maxBytes)}.`
+                : `This is as small as it gets without becoming unreadable, but it's still over ${formatLimit(maxBytes)}. Try fewer images, or a bigger limit.`}
+            </p>
+          )}
+        </ResultPanel>
       )}
     </ToolLayout>
   );
