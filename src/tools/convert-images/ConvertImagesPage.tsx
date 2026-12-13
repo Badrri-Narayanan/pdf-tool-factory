@@ -19,6 +19,7 @@ import { confirmLargeJob } from '../../lib/sizeGuard';
 import { formatLimit, limitBytes, MB, type SizeLimitChoice } from '../../lib/sizeLimit';
 import { canEncodeWebp } from '../../lib/support';
 import { useFileList } from '../../lib/useFileList';
+import { useIncomingFiles } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { ConvertImagesRequest } from '../../workers/convert-images.worker';
 
@@ -48,6 +49,7 @@ const LIMIT_PRESETS = [
 
 export default function ConvertImagesPage() {
   const files = useFileList(inspectImage);
+  useIncomingFiles(files.add);
   const [options, setOptions] = useState<ConvertOptions>(DEFAULT_CONVERT_OPTIONS);
   const [limit, setLimit] = useState<SizeLimitChoice>({ preset: 'none', custom: '' });
   const maxBytes = limitBytes(limit);

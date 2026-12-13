@@ -11,6 +11,7 @@ import { inspectPdf } from '../../lib/inspect';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { applyJobError } from '../../lib/fileList';
 import { useFileList } from '../../lib/useFileList';
+import { useIncomingFiles } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { MergePdfRequest } from '../../workers/merge-pdf.worker';
 
@@ -19,6 +20,7 @@ const createWorker = () =>
 
 export default function MergePdfPage() {
   const files = useFileList(inspectPdf);
+  useIncomingFiles(files.add);
   const job = useWorkerJob<MergePdfRequest, Uint8Array>(createWorker);
   const items = applyJobError(files.items, job.state);
 

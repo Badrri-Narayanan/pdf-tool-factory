@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 import { Download, Share2 } from 'lucide-react';
 import { canShareFile, downloadFile, shareFile } from '../lib/download';
+import { ContinueWith } from './ContinueWith';
 
 interface Props {
   file: File;
   children?: ReactNode;
+  /** Offer other tools for the result. Off for files other tools can't open, such as a password-protected PDF. */
+  continueWith?: boolean;
   onReset(): void;
 }
 
-export function ResultPanel({ file, children, onReset }: Props) {
+export function ResultPanel({ file, children, continueWith = true, onReset }: Props) {
   return (
     <section aria-label="Result" className="space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950">
       <p className="font-semibold">Your file is ready: {file.name}</p>
@@ -34,6 +37,7 @@ export function ResultPanel({ file, children, onReset }: Props) {
           Start over
         </button>
       </div>
+      {continueWith && <ContinueWith files={[file]} />}
     </section>
   );
 }

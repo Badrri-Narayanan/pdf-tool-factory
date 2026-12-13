@@ -45,3 +45,14 @@ test('a wrong file type is flagged and blocks conversion until removed', async (
 test('Create PDF is disabled until images are added', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Create PDF' })).toBeDisabled();
 });
+
+test('fits a size limit in the same step', async ({ page }) => {
+  const photo = await makeImageFile(page, 'jpeg', 2400, 1800, 'noisy.jpg', true);
+  await page.getByLabel('Choose images').setInputFiles(photo);
+  await page.getByRole('radio', { name: /^1 MB/ }).click();
+  await page.getByRole('button', { name: 'Create PDF' }).click();
+
+  await expect(page.getByText('Under 1 MB.')).toBeVisible();
+  const { size } = await downloadPdf(page);
+  expect(size).toBeLessThanOrEqual(1_000_000);
+});

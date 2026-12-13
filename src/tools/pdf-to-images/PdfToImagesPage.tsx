@@ -12,6 +12,7 @@ import { derivedZipName } from '../../lib/pageList';
 import { pdfToImages, type PageImageFormat, type PageImages } from '../../lib/pdfToImages';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { usePdfPages } from '../../lib/usePdfPages';
+import { useIncomingFile } from '../../lib/handoff';
 import { useTaskJob } from '../../lib/useTaskJob';
 
 type Resolution = '96' | '150' | '300';
@@ -32,6 +33,7 @@ const toolbarButton =
 
 export default function PdfToImagesPage() {
   const [file, setFile] = useState<File | null>(null);
+  useIncomingFile(setFile);
   const pdf = usePdfPages(file);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [selectionFor, setSelectionFor] = useState<File | null>(null);

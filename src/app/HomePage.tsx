@@ -1,23 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Combine, FileImage, FileSignature, ImageDown, Images, LayoutGrid, Lock, MapPinOff, Minimize2, type LucideIcon } from 'lucide-react';
-
-interface ToolCard {
-  to: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-}
-
-const TOOLS: ToolCard[] = [
-  { to: '/images-to-pdf', title: 'Images → PDF', description: 'Turn JPG, PNG, WebP, HEIC and more into one PDF.', icon: Images },
-  { to: '/merge-pdf', title: 'Merge PDFs', description: 'Combine several PDFs into one, in the order you choose.', icon: Combine },
-  { to: '/compress-pdf', title: 'Compress PDF', description: 'Shrink a PDF with the quality trade-off you pick.', icon: Minimize2 },
-  { to: '/organize-pdf', title: 'Organize PDF', description: 'Reorder, rotate, delete, extract or split pages.', icon: LayoutGrid },
-  { to: '/pdf-to-images', title: 'PDF → images', description: 'Save PDF pages as PNG or JPG pictures.', icon: FileImage },
-  { to: '/sign-pdf', title: 'Sign a PDF', description: 'Draw or type a signature and place it on the page.', icon: FileSignature },
-  { to: '/convert-images', title: 'Resize & convert images', description: 'Shrink photos, resize them, or turn HEIC into JPG.', icon: ImageDown },
-  { to: '/remove-location', title: 'Remove photo location', description: 'Strip GPS and hidden details before sharing.', icon: MapPinOff },
-];
+import { Lock } from 'lucide-react';
+import { TOOLS } from './tools';
 
 export function HomePage() {
   return (
@@ -30,10 +13,10 @@ export function HomePage() {
         </p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TOOLS.map(({ to, title, description, icon: Icon }) => (
-          <li key={to}>
+        {TOOLS.map(({ path, title, description, icon: Icon }) => (
+          <li key={path}>
             <Link
-              to={to}
+              to={path}
               className="flex h-full flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-900"
             >
               <Icon aria-hidden className="size-8 text-blue-600" />

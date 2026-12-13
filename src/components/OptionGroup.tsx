@@ -13,7 +13,7 @@ interface Props<T extends string> {
   label: string;
   value: T;
   options: Option<T>[];
-  onChange(value: T): void;
+  onChange(value: NoInfer<T>): void;
 }
 
 export function OptionGroup<T extends string>({ label, value, options, onChange }: Props<T>) {

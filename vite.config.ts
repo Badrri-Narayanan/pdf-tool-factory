@@ -4,11 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 
-const gsVersion = (
-  JSON.parse(readFileSync(new URL('./node_modules/@jspawn/ghostscript-wasm/package.json', import.meta.url), 'utf8')) as {
-    version: string;
-  }
-).version;
+const packageVersion = (name: string) =>
+  (JSON.parse(readFileSync(new URL(`./node_modules/${name}/package.json`, import.meta.url), 'utf8')) as { version: string }).version;
+const gsVersion = packageVersion('@jspawn/ghostscript-wasm');
+const qpdfVersion = packageVersion('@jspawn/qpdf-wasm');
 
 export const CSP = [
   "default-src 'self'",
@@ -68,6 +67,11 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/vendor/ghostscript/'),
             handler: 'CacheFirst',
             options: { cacheName: `ghostscript-${gsVersion}`, expiration: { maxEntries: 8 } },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/vendor/qpdf/'),
+            handler: 'CacheFirst',
+            options: { cacheName: `qpdf-${qpdfVersion}`, expiration: { maxEntries: 8 } },
           },
         ],
       },

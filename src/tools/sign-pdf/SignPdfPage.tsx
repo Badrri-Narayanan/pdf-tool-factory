@@ -12,6 +12,7 @@ import { centredPlacement, clampPlacement, type PlacedSignature } from '../../li
 import type { Signature } from '../../lib/signature';
 import { confirmLargeJob } from '../../lib/sizeGuard';
 import { useOpenedPdf } from '../../lib/useOpenedPdf';
+import { useIncomingFile } from '../../lib/handoff';
 import { useWorkerJob } from '../../lib/useWorkerJob';
 import type { SignPdfRequest } from '../../workers/sign-pdf.worker';
 import { PagePlacer } from './PagePlacer';
@@ -90,6 +91,7 @@ export default function SignPdfPage() {
     setPageRatios({});
     setPlacements([]);
   };
+  useIncomingFile(chooseFile);
 
   const count = placements.length;
   const pagesSigned = new Set(placements.map((p) => p.page)).size;

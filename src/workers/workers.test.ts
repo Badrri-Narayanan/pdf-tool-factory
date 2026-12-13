@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import type { WorkerResponse } from './protocol';
-import { makeEncryptedPdf, makeImage, makePdf } from '../test/fixtures';
+import { makeEncryptedPdf, makeImage, makeNoiseImage, makePdf } from '../test/fixtures';
 import { DEFAULT_IMAGES_TO_PDF_OPTIONS } from '../core/imagesToPdf';
 import type { CompressResult } from '../core/compressPdf';
 import { DEFAULT_CONVERT_OPTIONS, type ConvertedImage } from '../core/convertImage';
@@ -85,8 +85,51 @@ describe('workers', () => {
   it('images worker returns a PDF', async () => {
     const worker = new Worker(new URL('./images-to-pdf.worker.ts', import.meta.url), { type: 'module' });
     const image = new File([(await makeImage('png', 20, 10)) as Uint8Array<ArrayBuffer>], 'a.png');
-    const messages = await runWorker<Uint8Array>(worker, { images: [{ file: image, rotation: 0 }], options: DEFAULT_IMAGES_TO_PDF_OPTIONS });
-    expect(messages.at(-1)?.type).toBe('done');
+    const messages = await runWorker<{ bytes: Uint8Array }>(worker, { images: [{ file: image, rotation: 0 }], options: DEFAULT_IMAGES_TO_PDF_OPTIONS });
+    const last = messages.at(-1)!;
+    expect(last.type).toBe('done');
+    if (last.type === 'done') expect((await PDFDocument.load(last.result.bytes)).getPageCount()).toBe(1);
+  });
+
+  it('images-to-pdf worker can fit a size limit', async () => {
+    const worker = new Worker(new URL('./images-to-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const image = new File([(await makeNoiseImage('jpeg', 900, 700)) as Uint8Array<ArrayBuffer>], 'noise.jpg');
+    const messages = await runWorker<{ bytes: Uint8Array; fits?: boolean }>(worker, {
+      images: [{ file: image, rotation: 0 }],
+      options: DEFAULT_IMAGES_TO_PDF_OPTIONS,
+      maxBytes: 150_000,
+    });
+    expect(messages.at(-1)).toMatchObject({ type: 'done', result: { fits: true } });
+    const last = messages.at(-1)!;
+    if (last.type === 'done') expect(last.result.bytes.length).toBeLessThanOrEqual(150_000);
+  });
+
+  it('scan worker flattens photos into a PDF', async () => {
+    const worker = new Worker(new URL('./scan-to-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const photo = new File([(await makeImage('jpeg', 300, 400, '#eeeeee')) as Uint8Array<ArrayBuffer>], 'page.jpg');
+    const corners = [{ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.1 }, { x: 0.9, y: 0.9 }, { x: 0.1, y: 0.9 }];
+    const messages = await runWorker<{ bytes: Uint8Array }>(worker, { pages: [{ file: photo, corners }], options: { filter: 'document', pageSize: 'a4', maxBytes: null } });
+    const last = messages.at(-1)!;
+    expect(last.type).toBe('done');
+    if (last.type === 'done') expect((await PDFDocument.load(last.result.bytes)).getPageCount()).toBe(1);
+  });
+
+  it('stamp worker returns the stamped PDF', async () => {
+    const stamp = new Worker(new URL('./stamp-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const stamped = await runWorker<Uint8Array>(stamp, { file: pdfFile(await makePdf(2), 'a.pdf'), options: { watermark: null, pageNumbers: null, header: 'Hi', footer: '' } });
+    expect(stamped.at(-1)?.type).toBe('done');
+  });
+
+  it('form worker lists the fields', async () => {
+    const form = new Worker(new URL('./pdf-form.worker.ts', import.meta.url), { type: 'module' });
+    const read = await runWorker(form, { action: 'read', file: pdfFile(await makePdf(1), 'a.pdf') });
+    expect(read.at(-1)).toMatchObject({ type: 'done', result: { action: 'read', fields: [] } });
+  });
+
+  it('protect worker says whether a PDF is encrypted', async () => {
+    const protect = new Worker(new URL('./protect-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const inspected = await runWorker(protect, { action: 'inspect', file: pdfFile(await makePdf(1), 'a.pdf') });
+    expect(inspected.at(-1)).toMatchObject({ type: 'done', result: { action: 'inspect', encrypted: false } });
   });
 
   it('compress worker returns a CompressResult', async () => {

@@ -1,5 +1,6 @@
 import { degrees, type PDFPage } from 'pdf-lib';
 import { toToolError } from './errors';
+import { displayFrame, toPdfPoint } from './pageSpace';
 import { loadPdf } from './pdf';
 
 /**
@@ -54,24 +55,9 @@ export async function signPdf(
  * rotated by the page's own rotation so it appears upright when the page is displayed.
  */
 export function imageBox(page: PDFPage, placement: Placement, aspect: number) {
-  const box = page.getCropBox();
-  const rotation = (((page.getRotation().angle % 360) + 360) % 360) as 0 | 90 | 180 | 270;
-  const sideways = rotation === 90 || rotation === 270;
-  const displayWidth = sideways ? box.height : box.width;
-  const displayHeight = sideways ? box.width : box.height;
-
-  const width = placement.width * displayWidth;
+  const frame = displayFrame(page);
+  const width = placement.width * frame.width;
   const height = width * aspect;
-  // Bottom-left corner of the image, in displayed coordinates (origin top-left, y down).
-  const dx = placement.x * displayWidth;
-  const dy = placement.y * displayHeight + height;
-
-  const toPdf: Record<typeof rotation, () => [number, number]> = {
-    0: () => [box.x + dx, box.y + box.height - dy],
-    90: () => [box.x + dy, box.y + dx],
-    180: () => [box.x + box.width - dx, box.y + dy],
-    270: () => [box.x + box.width - dy, box.y + box.height - dx],
-  };
-  const [x, y] = toPdf[rotation]();
-  return { x, y, width, height, rotate: degrees(rotation) };
+  const [x, y] = toPdfPoint(frame, placement.x * frame.width, placement.y * frame.height + height);
+  return { x, y, width, height, rotate: degrees(frame.rotation) };
 }

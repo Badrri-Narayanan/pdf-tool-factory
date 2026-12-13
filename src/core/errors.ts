@@ -4,6 +4,8 @@ export type ToolErrorCode =
   | 'CORRUPT_FILE'
   | 'OUT_OF_MEMORY'
   | 'ENGINE_LOAD_FAILED'
+  | 'UNSUPPORTED_TEXT'
+  | 'WRONG_PASSWORD'
   | 'UNKNOWN';
 
 export class ToolError extends Error {
