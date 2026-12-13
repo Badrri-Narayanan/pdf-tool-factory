@@ -8,16 +8,14 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 
 ### Next
 
-- **PDF → images:** export pages as PNG or JPEG using pdf.js. `renderPageThumb` in `src/lib/inspect.ts` already renders any page. Many pages would download together through `zipFiles`.
-- **Sign a PDF:** draw or type a signature and place it on a page.
+- **Watermark, page numbers, headers and footers.** pdf-lib can draw them; `imageBox` in `src/core/signPdf.ts` already maps a position on the displayed page into PDF space, including rotated and cropped pages.
+- **Fill in PDF forms:** pdf-lib supports AcroForm fields.
 
 ### Later
 
 - **Camera scan to PDF:** take a photo of a document on the phone. The app finds the edges, straightens the page, and switches to black-and-white for a clean "scanned" look.
 - **Chain tools:** for example images → PDF → compress → download, in one go. Images to PDF could also take a size limit, using `compressPdfToSize`.
-- **Watermark, page numbers, headers and footers.**
 - **Password-protect or unlock a PDF:** qpdf compiled to WebAssembly.
-- **Fill in PDF forms:** pdf-lib supports AcroForm fields.
 - **Android share target:** "Share → PDF Tool Factory" from the gallery, through the web app manifest's `share_target`. Remove photo location is a natural first target.
 
 ### Someday
@@ -47,6 +45,12 @@ These came up during code review and were deliberately left out of v1.
 - **Compress more image types:** Light and Medium skip black-and-white scan formats (JBIG2, CCITT) and some compressed image layouts. They also drop colour profiles when re-encoding.
 - **Dropped files:** files dropped onto the page skip the file picker's type filter. They're caught later, but could be filtered right away.
 - **Size limit with Maximum compression:** "Fit a size limit" only re-encodes images, so text-heavy or vector PDFs can stay over the limit. Ghostscript could be tried as a last step when the image steps aren't enough.
+- **Sign a PDF extras:**
+  - remember the signature on this device, but only if the user opts in, since files and signatures are never stored today
+  - add today's date or initials next to the signature
+  - a page thumbnail strip, to jump straight to a page in long documents
+  - an option to sign with real digital signatures (certificates), which needs a different approach from stamping an image
+- **PDF → images in a worker:** pages are drawn on the main thread, because pdf.js needs a canvas. At print resolution, long PDFs can make the page stutter. pdf.js with `OffscreenCanvas` in a worker would avoid that.
 - **Remove location from HEIC without converting:** HEIC photos are currently saved as JPG, because their metadata can't be edited in place yet.
 
 ## Quality and tech debt
@@ -81,3 +85,6 @@ These came up during code review and were deliberately left out of v1.
 - Run Maximum compression on a phone.
 - Install the app on iPhone and Android, use it offline, and try the Share button.
 - Open a "Download all as ZIP" file on Windows, iPhone (Files app) and Android, including a file with an accented name.
+- Draw a signature with a finger on iPhone and Android, and check the page doesn't scroll while drawing.
+- Check typed signatures on Windows, macOS, iPhone and Android: each uses its own handwriting font, so they look different.
+- Open a signed PDF in Adobe Acrobat, macOS Preview and Chrome, including a rotated page.

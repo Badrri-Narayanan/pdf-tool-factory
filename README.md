@@ -6,6 +6,8 @@ A private, client-side PDF and image toolkit that runs entirely in the browser a
 - **Merge PDFs** - join several PDFs in the order you choose.
 - **Compress PDF** - Light, Medium or Maximum (Ghostscript, downloaded on demand) compression, or "Fit a size limit" to shrink only as much as an upload form needs.
 - **Organize PDF** - reorder, rotate and delete pages from a thumbnail grid, extract selected pages, or split into files of N pages.
+- **PDF to images** - save chosen pages as PNG or JPG at screen, standard or print resolution. Very large pages are drawn at a resolution phones can handle.
+- **Sign a PDF** - draw a signature or type your name in a handwriting style, then drag and resize it on any page, as many times as needed. The signature is stamped into the page as an image.
 - **Resize & convert images** - shrink, resize and rotate photos, or convert between JPG, PNG and WebP (HEIC becomes JPG). An optional file size limit picks the best quality and size that fits.
 - **Remove photo location** - strip GPS, camera details and other hidden metadata. JPG, PNG and WebP are cleaned without re-encoding, so quality is unchanged and photos stay upright.
 

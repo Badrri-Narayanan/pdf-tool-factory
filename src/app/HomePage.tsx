@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Combine, ImageDown, Images, LayoutGrid, Lock, MapPinOff, Minimize2, type LucideIcon } from 'lucide-react';
+import { Combine, FileImage, FileSignature, ImageDown, Images, LayoutGrid, Lock, MapPinOff, Minimize2, type LucideIcon } from 'lucide-react';
 
 interface ToolCard {
   to: string;
@@ -13,6 +13,8 @@ const TOOLS: ToolCard[] = [
   { to: '/merge-pdf', title: 'Merge PDFs', description: 'Combine several PDFs into one, in the order you choose.', icon: Combine },
   { to: '/compress-pdf', title: 'Compress PDF', description: 'Shrink a PDF with the quality trade-off you pick.', icon: Minimize2 },
   { to: '/organize-pdf', title: 'Organize PDF', description: 'Reorder, rotate, delete, extract or split pages.', icon: LayoutGrid },
+  { to: '/pdf-to-images', title: 'PDF → images', description: 'Save PDF pages as PNG or JPG pictures.', icon: FileImage },
+  { to: '/sign-pdf', title: 'Sign a PDF', description: 'Draw or type a signature and place it on the page.', icon: FileSignature },
   { to: '/convert-images', title: 'Resize & convert images', description: 'Shrink photos, resize them, or turn HEIC into JPG.', icon: ImageDown },
   { to: '/remove-location', title: 'Remove photo location', description: 'Strip GPS and hidden details before sharing.', icon: MapPinOff },
 ];
