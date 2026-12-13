@@ -4,6 +4,8 @@ A private PDF and image toolkit that runs entirely in your browser and installs 
 
 **Use it:** https://badrri-narayanan.github.io/pdf-tool-factory/
 
+Free and open source under the [GNU AGPL-3.0](LICENSE).
+
 ## Tools
 
 ### Make PDFs
@@ -114,9 +116,21 @@ npm run dev
 - **CI:** `.github/workflows/ci.yml` runs `npm run verify` on every push and pull request.
 - **GitHub Pages:** `.github/workflows/deploy.yml` deploys on every push to `main` (Settings → Pages → Source: GitHub Actions). It builds, runs the privacy check, and publishes `dist/`. The app uses relative paths and a hash router, so it works under the `/pdf-tool-factory/` sub-path.
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the privacy rules every change must keep, and the pull request checklist. Please report security problems privately, as described in [SECURITY.md](SECURITY.md). Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Licence
+
+Copyright © 2026 Badrri Narayanan S.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+
+The AGPL also covers running a modified copy as a website: if you host a changed version for others to use, you must offer them its source code. The app's footer links to the source for this reason.
+
 ## Third-party licences
 
-- Ghostscript (wasm, `@jspawn/ghostscript-wasm`): AGPL-3.0. Fine for personal self-hosting; revisit before distributing.
+- Ghostscript (wasm, `@jspawn/ghostscript-wasm`): AGPL-3.0, the same licence as this project
 - qpdf (wasm, `@jspawn/qpdf-wasm`): Apache-2.0
 - libheif-js: LGPL-3.0
 - pdf-lib: MIT

@@ -2,6 +2,17 @@
   "name": "pdf-tool-factory",
   "private": true,
   "version": "0.0.0",
+  "description": "A private PDF and image toolkit that runs entirely in the browser.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Badrri Narayanan S",
+  "homepage": "https://badrri-narayanan.github.io/pdf-tool-factory/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Badrri-Narayanan/pdf-tool-factory.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Badrri-Narayanan/pdf-tool-factory/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.13"
