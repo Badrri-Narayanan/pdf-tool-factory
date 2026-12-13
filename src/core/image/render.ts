@@ -30,11 +30,12 @@ export function renderBitmap(bitmap: ImageBitmap, options: RenderOptions = {}): 
   return canvas;
 }
 
-export async function encodeCanvas(
-  canvas: OffscreenCanvas,
-  format: 'jpeg' | 'png',
-  quality?: number,
-): Promise<Uint8Array> {
-  const blob = await canvas.convertToBlob({ type: `image/${format}`, quality });
+export type EncodeFormat = 'jpeg' | 'png' | 'webp';
+
+export async function encodeCanvas(canvas: OffscreenCanvas, format: EncodeFormat, quality?: number): Promise<Uint8Array> {
+  const type = `image/${format}`;
+  const blob = await canvas.convertToBlob({ type, quality });
+  // Browsers that can't encode a format (Safari and WebP) quietly fall back to PNG.
+  if (blob.type !== type) throw new ToolError('UNSUPPORTED_FORMAT', `This browser can't save ${format.toUpperCase()} images.`);
   return new Uint8Array(await blob.arrayBuffer());
 }

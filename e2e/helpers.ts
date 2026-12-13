@@ -72,6 +72,20 @@ export async function makeNoisyPdfFile(page: Page, name: string): Promise<Upload
   return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
 }
 
+export async function downloadBytes(page: Page, buttonName: string) {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: buttonName, exact: true }).click()]);
+  return { filename: download.suggestedFilename(), bytes: new Uint8Array(await readFile(await download.path())) };
+}
+
+/** Decoded width and height of image bytes, measured by the browser (so EXIF orientation is applied). */
+export async function imageSize(page: Page, bytes: Uint8Array): Promise<[number, number]> {
+  return page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([data]));
+    return [bitmap.width, bitmap.height] as [number, number];
+  }, Buffer.from(bytes).toString('base64'));
+}
+
 export async function downloadPdf(page: Page, buttonName = 'Download') {
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: buttonName }).click()]);
   const bytes = await readFile(await download.path());

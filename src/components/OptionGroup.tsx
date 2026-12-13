@@ -1,5 +1,8 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 
+/** Four options would wrap 3 + 1, so they go 2 × 2, then in one row on wide screens. */
+const COLUMNS: Record<number, string> = { 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' };
+
 interface Option<T extends string> {
   value: T;
   label: string;
@@ -21,7 +24,7 @@ export function OptionGroup<T extends string>({ label, value, options, onChange 
         value={value}
         onValueChange={(v) => onChange(v as T)}
         aria-label={label}
-        className={`grid gap-2 ${options.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}
+        className={`grid gap-2 ${COLUMNS[Math.min(options.length, 4)] ?? 'sm:grid-cols-2'}`}
       >
         {options.map((option) => (
           <RadioGroup.Item

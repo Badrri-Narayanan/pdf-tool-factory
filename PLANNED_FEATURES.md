@@ -8,12 +8,8 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 
 ### Next
 
-- **Image tools:** compress, resize and convert images (JPEG, PNG, WebP, HEIC → JPG).
-  - Reuses `src/core/image/*` (decode, render, encode).
-  - HEIC → JPG matters most for iPhone users.
-- **Remove photo location data:** strip EXIF metadata, including GPS location, from photos before sharing them.
-- **"Make it under X MB":** compress again and again until a file fits a size limit, such as an upload form's 2 MB cap.
-- **Download many files as a ZIP:** for batch results, using a small client-side ZIP library. Organize PDF's split results are the first user: they're currently offered one Download button per file.
+- **"Make it under X MB":** compress again and again until a file fits a size limit, such as an upload form's 2 MB cap. Works for PDFs and, through `convertImage`, for photos.
+- **Download many files as a ZIP:** for batch results, using a small client-side ZIP library. Organize PDF's split results and both image tools currently offer one Download button per file.
 
 ### Later
 
@@ -24,7 +20,7 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 - **Watermark, page numbers, headers and footers.**
 - **Password-protect or unlock a PDF:** qpdf compiled to WebAssembly.
 - **Fill in PDF forms:** pdf-lib supports AcroForm fields.
-- **Android share target:** "Share → PDF Tool Factory" from the gallery, through the web app manifest's `share_target`.
+- **Android share target:** "Share → PDF Tool Factory" from the gallery, through the web app manifest's `share_target`. Remove photo location is a natural first target.
 
 ### Someday
 
@@ -52,6 +48,7 @@ These came up during code review and were deliberately left out of v1.
 - **Clearer error when Maximum runs out of memory:** this currently says the file is damaged. It should say the device ran out of memory.
 - **Compress more image types:** Light and Medium skip black-and-white scan formats (JBIG2, CCITT) and some compressed image layouts. They also drop colour profiles when re-encoding.
 - **Dropped files:** files dropped onto the page skip the file picker's type filter. They're caught later, but could be filtered right away.
+- **Remove location from HEIC without converting:** HEIC photos are currently saved as JPG, because their metadata can't be edited in place yet.
 
 ## Quality and tech debt
 
@@ -60,7 +57,6 @@ These came up during code review and were deliberately left out of v1.
 - Make the e2e security-policy test compare the whole policy, not one directive.
 - Strengthen `scripts/check-privacy.mjs`. It misses `XMLHttpRequest`, `new Request(...)` and URLs built from variables. The Content-Security-Policy remains the real guarantee.
 - Add tests for:
-  - big-endian EXIF data
   - grayscale and colour-profile images in compression
   - error paths in the image and compress workers
   - the "file removed while still being checked" case in `useFileList`
@@ -81,6 +77,7 @@ These came up during code review and were deliberately left out of v1.
 
 ## Still to check by hand
 
-- Convert a real iPhone HEIC photo in Chrome or Firefox.
+- Convert a real iPhone HEIC photo in Chrome or Firefox, and run it through Remove photo location.
+- Run Remove photo location on a real phone photo with GPS, and check the location is gone in a metadata viewer.
 - Run Maximum compression on a phone.
 - Install the app on iPhone and Android, use it offline, and try the Share button.
