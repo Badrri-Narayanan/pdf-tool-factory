@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react';
-import { Download, Share2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Download, FileArchive, Share2 } from 'lucide-react';
 import { canShareFiles, downloadFile, shareFiles } from '../lib/download';
 import { formatBytes } from '../lib/format';
+import { zipFiles } from '../lib/zip';
 
 interface Props {
   files: File[];
+  /** File name for "Download all as ZIP", shown when there are two or more files. */
+  zipName: string;
   /** Optional line shown under each file's name, matched by index. */
   notes?: ReactNode[];
   /** Summary shown above the list. */
@@ -13,7 +16,22 @@ interface Props {
 }
 
 /** Like ResultPanel, for jobs that produce several files. */
-export function ResultListPanel({ files, notes, children, onReset }: Props) {
+export function ResultListPanel({ files, zipName, notes, children, onReset }: Props) {
+  const [zipping, setZipping] = useState(false);
+  const [zipFailed, setZipFailed] = useState(false);
+
+  const downloadZip = async () => {
+    setZipping(true);
+    setZipFailed(false);
+    try {
+      downloadFile(await zipFiles(files, zipName));
+    } catch {
+      setZipFailed(true);
+    } finally {
+      setZipping(false);
+    }
+  };
+
   return (
     <section aria-label="Result" className="space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-800 dark:bg-emerald-950">
       <p className="font-semibold">{files.length === 1 ? 'Your file is ready' : `Your ${files.length} files are ready`}</p>
@@ -40,6 +58,16 @@ export function ResultListPanel({ files, notes, children, onReset }: Props) {
         ))}
       </ul>
       <div className="flex flex-wrap gap-3">
+        {files.length > 1 && (
+          <button
+            type="button"
+            disabled={zipping}
+            onClick={() => void downloadZip()}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 font-medium text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
+          >
+            <FileArchive aria-hidden className="size-4" /> {zipping ? 'Making ZIP…' : 'Download all as ZIP'}
+          </button>
+        )}
         {canShareFiles(files) && (
           <button
             type="button"
@@ -53,6 +81,11 @@ export function ResultListPanel({ files, notes, children, onReset }: Props) {
           Start over
         </button>
       </div>
+      {zipFailed && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          The ZIP could not be made. Download the files one by one instead.
+        </p>
+      )}
     </section>
   );
 }

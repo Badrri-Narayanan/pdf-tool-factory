@@ -53,3 +53,34 @@ test('a non-PDF file is rejected as unsupported', async ({ page }) => {
   await expect(page.getByText("This file type isn't supported.")).toBeVisible();
   await expect(page.getByRole('button', { name: 'Compress PDF' })).toBeDisabled();
 });
+
+test('fits a PDF under a typed size limit', async ({ page }) => {
+  const input = await makeNoisyPdfFile(page, 'form.pdf');
+  expect(input.buffer.length).toBeGreaterThan(300_000);
+  await page.getByLabel('Choose a PDF').setInputFiles([input]);
+  await page.getByRole('radio', { name: /Fit a size limit/ }).click();
+  await page.getByRole('radio', { name: /^Custom/ }).click();
+
+  const field = page.getByLabel('Maximum size');
+  await field.fill('abc');
+  await expect(page.getByText('Enter a size of at least 0.01 MB')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Compress PDF' })).toBeDisabled();
+  await field.fill('0.3');
+  await page.getByRole('button', { name: 'Compress PDF' }).click();
+
+  await expect(page.getByText('Now under 300 KB.')).toBeVisible();
+  const { size, doc } = await downloadPdf(page);
+  expect(size).toBeLessThanOrEqual(300_000);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('a PDF already under the limit is left as it is', async ({ page }) => {
+  const input = await makeTextPdfFile('small.pdf');
+  await page.getByLabel('Choose a PDF').setInputFiles([input]);
+  await page.getByRole('radio', { name: /Fit a size limit/ }).click();
+  await expect(page.getByRole('radio', { name: /^2 MB/ })).toBeChecked();
+  await page.getByRole('button', { name: 'Compress PDF' }).click();
+
+  await expect(page.getByText('This PDF is already under 2 MB, so it was left as it is.')).toBeVisible();
+  expect((await downloadPdf(page)).size).toBe(input.buffer.length);
+});

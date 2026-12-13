@@ -8,15 +8,13 @@ Items are grouped by priority: **Next** is the most useful for the effort, **Lat
 
 ### Next
 
-- **"Make it under X MB":** compress again and again until a file fits a size limit, such as an upload form's 2 MB cap. Works for PDFs and, through `convertImage`, for photos.
-- **Download many files as a ZIP:** for batch results, using a small client-side ZIP library. Organize PDF's split results and both image tools currently offer one Download button per file.
+- **PDF → images:** export pages as PNG or JPEG using pdf.js. `renderPageThumb` in `src/lib/inspect.ts` already renders any page. Many pages would download together through `zipFiles`.
+- **Sign a PDF:** draw or type a signature and place it on a page.
 
 ### Later
 
 - **Camera scan to PDF:** take a photo of a document on the phone. The app finds the edges, straightens the page, and switches to black-and-white for a clean "scanned" look.
-- **Chain tools:** for example images → PDF → compress → download, in one go.
-- **PDF → images:** export pages as PNG or JPEG using pdf.js. `renderPageThumb` in `src/lib/inspect.ts` already renders any page.
-- **Sign a PDF:** draw or type a signature and place it on a page.
+- **Chain tools:** for example images → PDF → compress → download, in one go. Images to PDF could also take a size limit, using `compressPdfToSize`.
 - **Watermark, page numbers, headers and footers.**
 - **Password-protect or unlock a PDF:** qpdf compiled to WebAssembly.
 - **Fill in PDF forms:** pdf-lib supports AcroForm fields.
@@ -48,6 +46,7 @@ These came up during code review and were deliberately left out of v1.
 - **Clearer error when Maximum runs out of memory:** this currently says the file is damaged. It should say the device ran out of memory.
 - **Compress more image types:** Light and Medium skip black-and-white scan formats (JBIG2, CCITT) and some compressed image layouts. They also drop colour profiles when re-encoding.
 - **Dropped files:** files dropped onto the page skip the file picker's type filter. They're caught later, but could be filtered right away.
+- **Size limit with Maximum compression:** "Fit a size limit" only re-encodes images, so text-heavy or vector PDFs can stay over the limit. Ghostscript could be tried as a last step when the image steps aren't enough.
 - **Remove location from HEIC without converting:** HEIC photos are currently saved as JPG, because their metadata can't be edited in place yet.
 
 ## Quality and tech debt
@@ -81,3 +80,4 @@ These came up during code review and were deliberately left out of v1.
 - Run Remove photo location on a real phone photo with GPS, and check the location is gone in a metadata viewer.
 - Run Maximum compression on a phone.
 - Install the app on iPhone and Android, use it offline, and try the Share button.
+- Open a "Download all as ZIP" file on Windows, iPhone (Files app) and Android, including a file with an accented name.

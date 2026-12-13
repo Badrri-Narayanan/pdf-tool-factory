@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
-import { compressPdf } from './compressPdf';
+import { compressPdf, compressPdfToSize, SIZE_STEPS } from './compressPdf';
+import { recompressImages } from './recompressImages';
 import { imageStreams, makeEncryptedPdf, makeImagePdf, makeNoisyAlphaPng, makeNoiseImage, makeTextPdf, makeTransparentPng } from '../test/fixtures';
 
 describe('compressPdf (light/medium)', () => {
@@ -65,6 +66,54 @@ describe('compressPdf (light/medium)', () => {
 
   it('rejects password-protected PDFs', async () => {
     await expect(compressPdf(await makeEncryptedPdf(), 'light')).rejects.toMatchObject({ code: 'ENCRYPTED_PDF' });
+  });
+});
+
+describe('compressPdfToSize', () => {
+  const photoPdf = async () => makeImagePdf(await makeNoiseImage('jpeg', 1200, 900), 'jpeg');
+
+  it('returns the original when it already fits', async () => {
+    const pdf = await photoPdf();
+    const result = await compressPdfToSize(pdf, pdf.length);
+    expect(result).toMatchObject({ usedOriginal: true, fits: true, compressedSize: pdf.length });
+    expect(result.bytes).toBe(pdf);
+  });
+
+  it('picks the gentlest step that fits', async () => {
+    const pdf = await photoPdf();
+    const sizes = await Promise.all(SIZE_STEPS.map(async (step) => (await recompressImages(pdf, step)).length));
+    // Steps get strictly smaller for this file, so a limit equal to step 3's size must pick exactly step 3.
+    for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeLessThan(sizes[i - 1]);
+
+    const result = await compressPdfToSize(pdf, sizes[3]);
+    expect(result.fits).toBe(true);
+    expect(result.compressedSize).toBe(sizes[3]);
+
+    const justBelow = await compressPdfToSize(pdf, sizes[3] - 1);
+    expect(justBelow.compressedSize).toBe(sizes[4]);
+  });
+
+  it('returns the smallest result it could make when the limit is out of reach', async () => {
+    const pdf = await photoPdf();
+    const harshest = await recompressImages(pdf, SIZE_STEPS[SIZE_STEPS.length - 1]);
+    const result = await compressPdfToSize(pdf, 1000);
+    expect(result).toMatchObject({ fits: false, usedOriginal: false, compressedSize: harshest.length });
+  });
+
+  it('keeps the original when nothing can shrink', async () => {
+    const pdf = await makeTextPdf();
+    const result = await compressPdfToSize(pdf, 100);
+    expect(result).toMatchObject({ fits: false, usedOriginal: true });
+    expect(result.bytes).toBe(pdf);
+  });
+
+  it('reports progress that only goes up and ends at 100%', async () => {
+    const pdf = await photoPdf();
+    const values: number[] = [];
+    await compressPdfToSize(pdf, Math.round(pdf.length / 4), (v) => values.push(v));
+    expect(values.at(-1)).toBe(1);
+    for (let i = 1; i < values.length; i++) expect(values[i]).toBeGreaterThanOrEqual(values[i - 1]);
+    expect(Math.max(...values)).toBeLessThanOrEqual(1);
   });
 });
 

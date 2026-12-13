@@ -95,6 +95,13 @@ describe('workers', () => {
     expect(messages.at(-1)).toMatchObject({ type: 'done', result: { usedOriginal: true } });
   });
 
+  it('compress worker can aim for a size limit', async () => {
+    const worker = new Worker(new URL('./compress-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const pdf = await makePdf(1);
+    const messages = await runWorker<CompressResult>(worker, { file: pdfFile(pdf, 'a.pdf'), level: 'target', targetBytes: pdf.length, baseUrl: `${location.origin}/` });
+    expect(messages.at(-1)).toMatchObject({ type: 'done', result: { usedOriginal: true, fits: true } });
+  });
+
   it('compress worker attaches file index 0 to an encrypted PDF error', async () => {
     const worker = new Worker(new URL('./compress-pdf.worker.ts', import.meta.url), { type: 'module' });
     const messages = await runWorker(worker, { file: pdfFile(await makeEncryptedPdf(), 'locked.pdf'), level: 'light', baseUrl: `${location.origin}/` });

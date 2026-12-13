@@ -8,18 +8,31 @@ export interface UploadFile {
   buffer: Buffer;
 }
 
-export async function makeImageFile(page: Page, type: 'png' | 'jpeg', width: number, height: number, name: string): Promise<UploadFile> {
+/** A flat blue image, or random pixels with `noisy` (which compress badly, so the file is large). */
+export async function makeImageFile(
+  page: Page,
+  type: 'png' | 'jpeg',
+  width: number,
+  height: number,
+  name: string,
+  noisy = false,
+): Promise<UploadFile> {
   const base64 = await page.evaluate(
-    ({ type, width, height }) => {
+    ({ type, width, height, noisy }) => {
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#3366cc';
       ctx.fillRect(0, 0, width, height);
-      return canvas.toDataURL(`image/${type}`).split(',')[1];
+      if (noisy) {
+        const image = ctx.createImageData(width, height);
+        for (let i = 0; i < image.data.length; i++) image.data[i] = i % 4 === 3 ? 255 : Math.random() * 255;
+        ctx.putImageData(image, 0, 0);
+      }
+      return canvas.toDataURL(`image/${type}`, 1).split(',')[1];
     },
-    { type, width, height },
+    { type, width, height, noisy },
   );
   return { name, mimeType: `image/${type}`, buffer: Buffer.from(base64, 'base64') };
 }

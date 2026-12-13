@@ -4,6 +4,7 @@ import { ErrorBanner } from '../../components/ErrorBanner';
 import { OptionGroup } from '../../components/OptionGroup';
 import { ProgressBar } from '../../components/ProgressBar';
 import { ResultListPanel } from '../../components/ResultListPanel';
+import { SizeLimitField } from '../../components/SizeLimitField';
 import { SortableFileGrid } from '../../components/SortableFileGrid';
 import { ToolLayout } from '../../components/ToolLayout';
 import { DEFAULT_CONVERT_OPTIONS, withExtension, type ConvertedImage, type ConvertOptions, type ConvertQuality, type OutputFormat } from '../../core/convertImage';
@@ -15,6 +16,7 @@ import { uniqueNames } from '../../lib/filenames';
 import { formatBytes, percentSaved } from '../../lib/format';
 import { inspectImage } from '../../lib/inspect';
 import { confirmLargeJob } from '../../lib/sizeGuard';
+import { formatLimit, limitBytes, MB, type SizeLimitChoice } from '../../lib/sizeLimit';
 import { canEncodeWebp } from '../../lib/support';
 import { useFileList } from '../../lib/useFileList';
 import { useWorkerJob } from '../../lib/useWorkerJob';
@@ -38,9 +40,17 @@ const QUALITY_OPTIONS: { value: ConvertQuality; label: string; description: stri
   { value: 'low', label: 'Low', description: 'Smallest files' },
 ];
 
+const LIMIT_PRESETS = [
+  { bytes: null, description: 'Choose the quality yourself' },
+  { bytes: 2 * MB, description: 'Fits most upload forms' },
+  { bytes: 1 * MB },
+];
+
 export default function ConvertImagesPage() {
   const files = useFileList(inspectImage);
   const [options, setOptions] = useState<ConvertOptions>(DEFAULT_CONVERT_OPTIONS);
+  const [limit, setLimit] = useState<SizeLimitChoice>({ preset: 'none', custom: '' });
+  const maxBytes = limitBytes(limit);
   const job = useWorkerJob<ConvertImagesRequest, ConvertedImage[]>(createWorker);
   const items = applyJobError(files.items, job.state);
 
@@ -76,12 +86,14 @@ export default function ConvertImagesPage() {
 
   const start = () => {
     if (!confirmLargeJob(items.map((i) => i.file))) return;
-    job.run({ images: items.map((i) => ({ file: i.file, rotation: i.rotation })), options });
+    if (maxBytes === undefined) return;
+    job.run({ images: items.map((i) => ({ file: i.file, rotation: i.rotation })), options: { ...options, maxBytes } });
   };
 
   const before = items.reduce((sum, i) => sum + i.file.size, 0);
   const after = results?.reduce((sum, f) => sum + f.size, 0) ?? 0;
   const change = percentSaved(before, after);
+  const overLimit = done?.filter((r) => r.fits === false).length ?? 0;
 
   return (
     <ToolLayout
@@ -91,7 +103,7 @@ export default function ConvertImagesPage() {
         !results && (
           <button
             type="button"
-            disabled={!ready || running}
+            disabled={!ready || running || maxBytes === undefined}
             onClick={start}
             className="min-h-12 w-full rounded-xl bg-blue-600 px-6 text-lg font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
@@ -113,7 +125,24 @@ export default function ConvertImagesPage() {
           onChange={(value) => set('maxLongEdge')(value === 'original' ? null : Number(value))}
           options={SIZE_OPTIONS}
         />
-        {options.format !== 'png' && <OptionGroup label="Quality" value={options.quality} onChange={set('quality')} options={QUALITY_OPTIONS} />}
+        <SizeLimitField
+          label="File size limit"
+          presets={LIMIT_PRESETS}
+          value={limit}
+          onChange={(value) => {
+            job.reset();
+            setLimit(value);
+          }}
+        />
+        {maxBytes === null && options.format !== 'png' && (
+          <OptionGroup label="Quality" value={options.quality} onChange={set('quality')} options={QUALITY_OPTIONS} />
+        )}
+        {maxBytes && (
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Each image keeps the best quality and size that fits under {formatLimit(maxBytes)}.
+            {options.format === 'png' && ' PNG can only get smaller by shrinking the picture, so pick JPG for photos.'}
+          </p>
+        )}
         <p className="text-xs text-slate-500 dark:text-slate-400">Saved images don't keep hidden details such as location or camera settings.</p>
       </div>
 
@@ -127,7 +156,11 @@ export default function ConvertImagesPage() {
       {results && done && (
         <ResultListPanel
           files={results}
-          notes={done.map((r, i) => `${r.width} × ${r.height} px · was ${formatBytes(items[i].file.size)}`)}
+          zipName="converted-images.zip"
+          notes={done.map(
+            (r, i) =>
+              `${r.width} × ${r.height} px · was ${formatBytes(items[i].file.size)}${r.fits === false && maxBytes ? ` · still over ${formatLimit(maxBytes)}` : ''}`,
+          )}
           onReset={() => {
             job.reset();
             files.clear();
@@ -137,6 +170,12 @@ export default function ConvertImagesPage() {
             {formatBytes(before)} → {formatBytes(after)}{' '}
             <strong>{change >= 0 ? `(${change}% smaller)` : `(${-change}% larger)`}</strong>
           </p>
+          {overLimit > 0 && maxBytes && (
+            <p className="font-medium text-amber-800 dark:text-amber-300">
+              {overLimit === done.length && done.length === 1 ? "This image couldn't" : `${overLimit} of ${done.length} images couldn't`} get under{' '}
+              {formatLimit(maxBytes)} without shrinking below 320 px. Try a bigger limit.
+            </p>
+          )}
         </ResultListPanel>
       )}
     </ToolLayout>

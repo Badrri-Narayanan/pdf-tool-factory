@@ -1,19 +1,24 @@
-import { compressPdf, type CompressionLevel, type CompressResult } from '../core/compressPdf';
+import { compressPdf, compressPdfToSize, type CompressionLevel, type CompressResult } from '../core/compressPdf';
 import { toToolError } from '../core/errors';
 import { exposeJob } from './expose';
 
 export interface CompressPdfRequest {
   file: File;
-  level: CompressionLevel;
+  /** 'target' compresses only as much as needed to fit in targetBytes. */
+  level: CompressionLevel | 'target';
+  targetBytes?: number;
   /** document.baseURI of the page, used to locate the Ghostscript files. */
   baseUrl: string;
 }
 
-exposeJob<CompressPdfRequest, CompressResult>(async ({ file, level, baseUrl }, onProgress) => {
+exposeJob<CompressPdfRequest, CompressResult>(async ({ file, level, baseUrl, targetBytes }, onProgress) => {
   const pdf = new Uint8Array(await file.arrayBuffer());
   let result: CompressResult;
   try {
-    result = await compressPdf(pdf, level, { onProgress, ghostscriptBaseUrl: baseUrl });
+    result =
+      level === 'target'
+        ? await compressPdfToSize(pdf, targetBytes ?? Infinity, onProgress)
+        : await compressPdf(pdf, level, { onProgress, ghostscriptBaseUrl: baseUrl });
   } catch (err) {
     const error = toToolError(err);
     // Problems with the document itself belong on its card; engine/memory failures are not the file's fault.

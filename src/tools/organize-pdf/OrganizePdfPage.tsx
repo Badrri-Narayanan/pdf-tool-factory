@@ -14,6 +14,7 @@ import { ERROR_MESSAGES } from '../../lib/errorMessages';
 import { moveItem } from '../../lib/fileList';
 import {
   derivedFilename,
+  derivedZipName,
   initialPages,
   removePages,
   rotatePages,
@@ -211,7 +212,7 @@ export default function OrganizePdfPage() {
 
       {job.state.status === 'running' && <ProgressBar value={job.state.progress} label={PROGRESS_LABELS[action]} />}
       {job.state.status === 'error' && <ErrorBanner message={ERROR_MESSAGES[job.state.code]} onRetry={() => start(action)} />}
-      {results && (results.length === 1 ? <ResultPanel file={results[0]} onReset={reset} /> : <ResultListPanel files={results} onReset={reset} />)}
+      {results && (results.length === 1 ? <ResultPanel file={results[0]} onReset={reset} /> : <ResultListPanel files={results} zipName={derivedZipName(file?.name ?? '', 'parts')} onReset={reset} />)}
     </ToolLayout>
   );
 }
