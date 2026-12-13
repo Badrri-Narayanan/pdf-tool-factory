@@ -107,4 +107,21 @@ describe('workers', () => {
     const messages = await runWorker(worker, { file: pdfFile(await makeEncryptedPdf(), 'locked.pdf'), level: 'light', baseUrl: `${location.origin}/` });
     expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'ENCRYPTED_PDF', fileIndex: 0 });
   });
+
+  it('sign worker returns the signed PDF', async () => {
+    const worker = new Worker(new URL('./sign-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const placements = [{ page: 1, x: 0.1, y: 0.1, width: 0.3 }];
+    const signaturePng = await makeImage('png', 40, 20, '#000000');
+    const messages = await runWorker<Uint8Array>(worker, { file: pdfFile(await makePdf(2), 'a.pdf'), signaturePng, placements });
+    const last = messages.at(-1)!;
+    expect(last.type).toBe('done');
+    if (last.type === 'done') expect((await PDFDocument.load(last.result)).getPageCount()).toBe(2);
+  });
+
+  it('sign worker reports a password-protected PDF', async () => {
+    const worker = new Worker(new URL('./sign-pdf.worker.ts', import.meta.url), { type: 'module' });
+    const signaturePng = await makeImage('png', 40, 20, '#000000');
+    const messages = await runWorker(worker, { file: pdfFile(await makeEncryptedPdf(), 'a.pdf'), signaturePng, placements: [{ page: 0, x: 0, y: 0, width: 0.2 }] });
+    expect(messages.at(-1)).toMatchObject({ type: 'error', code: 'ENCRYPTED_PDF' });
+  });
 });

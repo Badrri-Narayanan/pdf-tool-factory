@@ -48,17 +48,34 @@ export async function openPdf(file: File): Promise<OpenedPdf> {
 /** Renders a 1-based page to a PNG object URL, or undefined if that page can't be drawn. */
 export async function renderPageThumb(doc: PDFDocumentProxy, pageNumber: number, edge = THUMB_EDGE): Promise<string | undefined> {
   try {
-    const page = await doc.getPage(pageNumber);
+    return (await renderPage(doc, pageNumber, edge)).url;
+  } catch {
+    return undefined; // a missing thumbnail must not reject an otherwise valid PDF
+  }
+}
+
+export interface RenderedPage {
+  url: string;
+  /** Size of the page as displayed (rotation and crop applied), in PDF points. */
+  widthPt: number;
+  heightPt: number;
+}
+
+/** Renders a 1-based page so its longer side is `edge` pixels, as a PNG object URL. Rejects if it can't be drawn. */
+export async function renderPage(doc: PDFDocumentProxy, pageNumber: number, edge: number): Promise<RenderedPage> {
+  const page = await doc.getPage(pageNumber);
+  try {
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: edge / Math.max(base.width, base.height) });
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvas, viewport }).promise;
-    page.cleanup();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    return blob ? URL.createObjectURL(blob) : undefined;
-  } catch {
-    return undefined; // a missing thumbnail must not reject an otherwise valid PDF
+    canvas.width = 0; // release the bitmap now rather than at garbage collection
+    if (!blob) throw new Error('The page could not be drawn.');
+    return { url: URL.createObjectURL(blob), widthPt: base.width, heightPt: base.height };
+  } finally {
+    page.cleanup();
   }
 }

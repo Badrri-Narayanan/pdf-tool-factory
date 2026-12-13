@@ -25,6 +25,14 @@ const router = createHashRouter([
         lazy: async () => ({ Component: (await import('../tools/organize-pdf/OrganizePdfPage')).default }),
       },
       {
+        path: 'pdf-to-images',
+        lazy: async () => ({ Component: (await import('../tools/pdf-to-images/PdfToImagesPage')).default }),
+      },
+      {
+        path: 'sign-pdf',
+        lazy: async () => ({ Component: (await import('../tools/sign-pdf/SignPdfPage')).default }),
+      },
+      {
         path: 'convert-images',
         lazy: async () => ({ Component: (await import('../tools/convert-images/ConvertImagesPage')).default }),
       },

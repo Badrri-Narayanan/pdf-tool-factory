@@ -7,6 +7,8 @@ test('home lists every tool and the privacy notice', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Merge PDFs/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Compress PDF/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Organize PDF/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /PDF → images/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Sign a PDF/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Resize & convert images/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Remove photo location/ })).toBeVisible();
   await expect(page.getByText('Files are processed on your device. Nothing is uploaded.')).toBeVisible();
