@@ -1,0 +1,60 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please **don't attach private documents or photos**. If a file is needed to reproduce the problem, make a harmless one that shows the same issue.
+        Security problems go through the Security tab instead (see SECURITY.md).
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - Images → PDF
+        - Scan to PDF
+        - Merge PDFs
+        - Compress PDF
+        - Organize PDF
+        - Page numbers & watermark
+        - Sign a PDF
+        - Fill in a PDF form
+        - Password-protect or unlock
+        - PDF → images
+        - Resize & convert images
+        - Remove photo location
+        - The whole app (install, offline, home page)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include any message the app showed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Compress PDF
+        2. Choose a 40-page scanned PDF
+        3. Pick Maximum
+        4. …
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Safari 18 on iPhone 15, or Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File details
+      description: Type, size and page count, if relevant. Not the file itself.
+      placeholder: PDF, 12 MB, 40 pages, scanned
